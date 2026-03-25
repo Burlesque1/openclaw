@@ -31,10 +31,10 @@ if [[ -n "${OPENCLAW_DOCKER_AUTH_DIRS:-}" ]]; then
     AUTH_DIRS+=("$auth_dir")
   done < <(openclaw_live_collect_auth_dirs)
 fi
-AUTH_DIRS_CSV="$(openclaw_live_join_csv "${AUTH_DIRS[@]}")"
+AUTH_DIRS_CSV="$(openclaw_live_join_csv "${AUTH_DIRS[@]+"${AUTH_DIRS[@]}"}")"
 
 EXTERNAL_AUTH_MOUNTS=()
-for auth_dir in "${AUTH_DIRS[@]}"; do
+for auth_dir in "${AUTH_DIRS[@]+"${AUTH_DIRS[@]}"}"; do
   host_path="$HOME/$auth_dir"
   if [[ -d "$host_path" ]]; then
     EXTERNAL_AUTH_MOUNTS+=(-v "$host_path":/host-auth/"$auth_dir":ro)
@@ -68,8 +68,8 @@ docker run -d \
   -e "OPENCLAW_SKIP_GMAIL_WATCHER=1" \
   -e "OPENCLAW_SKIP_CRON=1" \
   -e "OPENCLAW_SKIP_CANVAS_HOST=1" \
-  "${EXTERNAL_AUTH_MOUNTS[@]}" \
-  "${PROFILE_MOUNT[@]}" \
+  "${EXTERNAL_AUTH_MOUNTS[@]+"${EXTERNAL_AUTH_MOUNTS[@]}"}" \
+  "${PROFILE_MOUNT[@]+"${PROFILE_MOUNT[@]}"}" \
   "$IMAGE_NAME" \
   bash -lc '
     set -euo pipefail
